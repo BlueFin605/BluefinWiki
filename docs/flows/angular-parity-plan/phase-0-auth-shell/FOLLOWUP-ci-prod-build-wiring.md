@@ -54,10 +54,8 @@ In `.github/workflows/frontend.yml`, `Build` step:
 
 ## Things to check before doing it
 
-- **`workflow_call` inputs are unchanged** (`api_base_url`, `cognito_*`), so the caller in the
-  private `BlueFin605/home` repo (`deploy-*.yml`) should not need changes — **confirm** it only
-  passes those inputs and consumes the `frontend-build` artifact, and does not itself run
-  `ng build` / set `VITE_*`.
+- **`workflow_call` inputs are unchanged** (`api_base_url`, `cognito_*`), so callers should not
+  need changes. Deployment configuration is kept outside this repo.
 - Grep the repo for any remaining `VITE_` / `import.meta.env` usage in `frontend/src` — the
   Angular app should be fully on `NG_APP_*` / generated `environment*.ts` now, but verify
   nothing else reads the Vite names.
