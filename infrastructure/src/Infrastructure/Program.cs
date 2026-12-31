@@ -72,7 +72,7 @@ namespace Infrastructure
                 Tags = new Dictionary<string, string>
                 {
                     { "Project", envConfig.Prefix },
-                    { "Environment", envConfig.DisplayName }
+                    { "Environment", "production" }
                 }
             }, envConfig);
 
