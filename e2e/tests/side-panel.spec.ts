@@ -66,7 +66,7 @@ test.describe('Side panel', () => {
 
   test('Sign out leaves the pages for sign-in', async ({ page, pageTree }) => {
     // The sign-in page is outside the local stack, so stand in for it.
-    await page.route('https://auth.dev.bluefinwiki.bluefin605.com/**', (route) =>
+    await page.route('**/oauth2/authorize?**', (route) =>
       route.fulfill({ contentType: 'text/html', body: '<h1>Sign in</h1>' }),
     );
     await page.goto(`/pages/${pageTree.rootGuid}`);

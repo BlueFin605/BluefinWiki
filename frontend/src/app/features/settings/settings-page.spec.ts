@@ -5,6 +5,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { environment } from '../../../environments/environment';
 import { Auth } from '../../core/auth/auth';
 import { AppUpdates } from '../../core/updates/app-updates';
 import { SettingsPage } from './settings-page';
@@ -203,6 +204,25 @@ describe('SettingsPage - version and updates', () => {
   it('shows the version', async () => {
     await open(updatesStub());
     expect(screen.getByTestId('app-version')).toHaveTextContent('Version dev');
+  });
+
+  it('shows the day it was built, when that is known', async () => {
+    const before = environment.builtOn;
+    environment.builtOn = '2027-01-02';
+    try {
+      await open(updatesStub());
+      expect(screen.getByTestId('app-version')).toHaveTextContent('Version dev, built 2027-01-02');
+    } finally {
+      environment.builtOn = before;
+    }
+  });
+
+  it('says to reload, and does not check, where old versions are not kept', async () => {
+    const updates = updatesStub({ canCheck: false });
+    await open(updates);
+    await userEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+    expect(screen.getByTestId('update-check')).toHaveTextContent('reload the page to get the latest');
+    expect(updates.check).not.toHaveBeenCalled();
   });
 
   it('checks on request and says when this is the latest version', async () => {
