@@ -1,0 +1,15 @@
+/*
+  A column, so the update message pushes the app down instead of covering it.
+  The content has no overflow rule: a long page still scrolls the document.
+*/
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app-content {
+  flex: 1;
+  min-height: 0;
+}

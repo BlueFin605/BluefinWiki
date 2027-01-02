@@ -32,3 +32,14 @@ describe('AdminBackHeader', () => {
     expect(TestBed.inject(Router).url).toBe('/pages');
   });
 });
+
+describe('AdminBackHeader - screens under Admin', () => {
+  it('goes back to the place it is given', async () => {
+    await render(AdminBackHeader, {
+      inputs: { title: 'Members', backTo: '/admin', backLabel: 'Back to admin' },
+      providers: [provideNoopAnimations(), provideRouter([{ path: 'admin', children: [] }])],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Back to admin' }));
+    expect(TestBed.inject(Router).url).toBe('/admin');
+  });
+});

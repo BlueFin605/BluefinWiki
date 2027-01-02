@@ -14,4 +14,5 @@ export const environment: Environment = {
   aiAllowDestructive: true,
   realtimeUrl: '/ws',
   buildVersion: 'dev',
+  builtOn: '',
 };

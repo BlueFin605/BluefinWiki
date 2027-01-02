@@ -45,7 +45,7 @@ import { AdminBackHeader } from '../../shared/components/admin-back-header';
   template: `
     <main class="page">
       <header class="page-header">
-        <wiki-admin-back-header title="Members" />
+        <wiki-admin-back-header backTo="/admin" backLabel="Back to admin" title="Members" />
         <span class="count">({{ filtered().length }})</span>
       </header>
 

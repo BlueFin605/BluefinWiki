@@ -21,7 +21,7 @@ import { AdminBackHeader } from '../../shared/components/admin-back-header';
   template: `
     <main class="page">
       <header class="page-header">
-        <wiki-admin-back-header title="Rebuild Page Index" />
+        <wiki-admin-back-header backTo="/admin" backLabel="Back to admin" title="Rebuild Page Index" />
       </header>
       <mat-card class="card">
         <p>

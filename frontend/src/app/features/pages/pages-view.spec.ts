@@ -113,43 +113,14 @@ describe('PagesView', () => {
     http.expectOne('/api/page-types').flush({ pageTypes: [] });
   });
 
-  it('opens a user menu showing Settings for admins', async () => {
+  it('puts the side nav in the panel under the tree, with no account button in the toolbar', async () => {
     const { fixture } = await render(PagesView, {
       providers: [...baseProviders(), ...authProviders('Admin')],
     });
-    const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/pages/root/children').flush({ children: [] });
-    http.expectOne('/api/page-types').flush({ pageTypes: [] });
-    await settle();
-    fixture.detectChanges();
-
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /user menu/i }));
-    await settle();
-    fixture.detectChanges();
-
-    expect(screen.getByRole('menuitem', { name: /settings/i })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /profile/i })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /sign out/i })).toBeInTheDocument();
-  });
-
-  it('hides the Settings menu item for standard users', async () => {
-    const { fixture } = await render(PagesView, {
-      providers: [...baseProviders(), ...authProviders('Standard')],
-    });
-    const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/pages/root/children').flush({ children: [] });
-    http.expectOne('/api/page-types').flush({ pageTypes: [] });
-    await settle();
-    fixture.detectChanges();
-
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /user menu/i }));
-    await settle();
-    fixture.detectChanges();
-
-    expect(screen.queryByRole('menuitem', { name: /settings/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /profile/i })).toBeInTheDocument();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('mat-sidenav.sidebar .side-tree + wiki-side-nav')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: /user menu/i })).not.toBeInTheDocument();
+    expect(el.querySelector('.topbar')!.textContent).not.toContain('dev');
   });
 
   it('opens the SearchDialog when Ctrl+K is pressed', async () => {
@@ -373,11 +344,19 @@ describe('PagesView', () => {
     return { ...result, http };
   }
 
-  it('shows the build version next to the toolbar title', async () => {
-    const { fixture } = await renderShell();
+  it('closes the drawer below 1024 when an app item is chosen', async () => {
+    const { fixture } = await render(PagesView, {
+      providers: [...baseProviders(), ...authProviders('Admin')],
+    });
+    bpStub.isDesktop.set(false);
+    fixture.componentInstance.onOpenTreeDrawer();
     fixture.detectChanges();
-    const build = (fixture.nativeElement as HTMLElement).querySelector('.topbar .build');
-    expect(build?.textContent?.trim()).toBe('dev'); // environment.ts default
+    const drawer = fixture.debugElement.query(By.css('mat-sidenav.sidebar')).componentInstance as MatSidenav;
+    expect(drawer.opened).toBe(true);
+
+    fixture.debugElement.query(By.css('wiki-side-nav')).triggerEventHandler('chosen');
+    fixture.detectChanges();
+    expect(drawer.opened).toBe(false);
   });
 
   it('does NOT render the inspector while PageContext has no page', async () => {

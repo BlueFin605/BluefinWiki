@@ -142,22 +142,22 @@ test.describe('Search, desktop parity, and global chrome (Phase 1b matrix items 
     }
   });
 
-  test('item 31: /settings, /admin/*, /profile have no global toolbar, a Back to pages link, and an <h1>; /403 offers a way out', async ({
+  test('item 31: /settings and /admin/* have no global toolbar, a back control, and an <h1>; /403 offers a way out', async ({
     page,
   }) => {
     // Route -> its own <h1> text (from AdminBackHeader's `title` input), so
     // this loop genuinely checks each route's own heading rather than just
     // "some h1 is visible" (which would pass even on stale/leftover content).
-    const routes: Array<[string, string]> = [
-      ['/settings', 'Settings'],
-      ['/admin/page-types', 'Page Types'],
-      ['/admin/users', 'Members'],
-      ['/profile', 'Profile'],
+    const routes: Array<[string, string, string]> = [
+      ['/settings', 'Settings', 'Back to pages'],
+      ['/admin/page-types', 'Page Types', 'Back to admin'],
+      ['/admin/users', 'Members', 'Back to admin'],
+      ['/admin', 'Admin', 'Back to pages'],
     ];
-    for (const [path, heading] of routes) {
+    for (const [path, heading, back] of routes) {
       await page.goto(path);
       await expect(page.locator('mat-toolbar')).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Back to pages' })).toBeVisible();
+      await expect(page.getByRole('button', { name: back })).toBeVisible();
       await expect(page.locator('h1')).toHaveText(heading);
     }
 

@@ -112,14 +112,14 @@ describe('InvitationManagement', () => {
     await settle();
   });
 
-  it('keeps a visible title and a back-to-pages affordance (global toolbar removed)', async () => {
+  it('keeps a visible title and a back-to-admin affordance (global toolbar removed)', async () => {
     await render(InvitationManagement, { providers: providers() });
     const http = TestBed.inject(HttpTestingController);
     await settle();
     http.expectOne('/api/admin/invitations').flush({ invitations: [] });
     await settle();
     expect(screen.getByRole('heading', { level: 1, name: /invitations/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /back to pages/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back to admin/i })).toBeInTheDocument();
   });
 
   it('selecting a status pill re-queries with ?status=, and All sends no status', async () => {

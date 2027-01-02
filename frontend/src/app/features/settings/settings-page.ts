@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Auth } from '../../core/auth/auth';
 import { isApiError } from '../../core/api/api.types';
 import { AdminBackHeader } from '../../shared/components/admin-back-header';
+import { AppVersion } from './app-version';
 
+/** The signed-in person's own account, and which version of the app they are running. */
 @Component({
-  selector: 'wiki-profile-page',
+  selector: 'wiki-settings-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -21,88 +21,76 @@ import { AdminBackHeader } from '../../shared/components/admin-back-header';
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     AdminBackHeader,
+    AppVersion,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
       <header class="page-header">
-        <wiki-admin-back-header title="Profile" />
+        <wiki-admin-back-header title="Settings" />
       </header>
       @if (user(); as u) {
         <mat-card class="card">
-          <div class="head">
-            <div class="avatar">{{ initial() }}</div>
-            <div class="info">
-              <div class="name-row">
-                <mat-form-field appearance="outline" class="name-field">
-                  <mat-label>Display Name</mat-label>
-                  <input
-                    matInput
-                    type="text"
-                    [ngModel]="displayNameDraft()"
-                    (ngModelChange)="displayNameDraft.set($event)"
-                  />
-                </mat-form-field>
-                <button
-                  mat-flat-button
-                  color="primary"
-                  type="button"
-                  [disabled]="!canSave() || saving()"
-                  (click)="onSave()"
-                >
-                  Save
-                </button>
-              </div>
-              <p class="email">{{ u.email }}</p>
-              <p class="role">{{ u.role }}</p>
-            </div>
-          </div>
-          <div class="actions">
-            <button mat-flat-button color="warn" type="button" (click)="onSignOut()">
-              <mat-icon>logout</mat-icon>
-              Sign out
+          <h2>Account</h2>
+          <div class="name-row">
+            <mat-form-field appearance="outline" class="name-field" subscriptSizing="dynamic">
+              <mat-label>Display Name</mat-label>
+              <input
+                matInput
+                type="text"
+                [ngModel]="displayNameDraft()"
+                (ngModelChange)="displayNameDraft.set($event)"
+              />
+            </mat-form-field>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!canSave() || saving()"
+              (click)="onSave()"
+            >
+              Save
             </button>
           </div>
+          <dl>
+            <dt>Email</dt>
+            <dd>{{ u.email }}</dd>
+            <dt>Role</dt>
+            <dd>{{ u.role }}</dd>
+          </dl>
         </mat-card>
       } @else {
         <p class="state">Not signed in.</p>
       }
+      <mat-card class="card">
+        <h2>About</h2>
+        <wiki-app-version />
+      </mat-card>
     </main>
   `,
   styles: [
     `
       :host { display: block; }
-      .page { padding: 1.5rem; max-width: 640px; margin: 0 auto; }
+      .page { padding: 1.5rem 1rem; max-width: 640px; margin: 0 auto; }
       .page-header { display: flex; align-items: center; margin-bottom: 1rem; }
-      .card { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
-      .head { display: flex; align-items: center; gap: 1rem; }
-      .avatar { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #e3f2fd; color: #1976d2; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 600; }
-      .info { flex: 1; }
-      .name-row { display: flex; align-items: flex-start; gap: 0.75rem; }
-      .name-field { flex: 1; max-width: 320px; }
-      .email { color: #6b7280; margin: 0.25rem 0 0; }
-      .role { color: #1976d2; margin: 0.25rem 0 0; font-size: 0.875rem; font-weight: 500; }
-      .actions { display: flex; justify-content: flex-start; }
-      .state { padding: 1rem; color: #6b7280; }
+      .card { padding: 1.5rem; margin-bottom: 1rem; }
+      h2 { margin: 0 0 1rem; font: var(--mat-sys-title-medium); }
+      .name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+      .name-field { flex: 1 1 12rem; max-width: 320px; }
+      .name-row button { min-height: 48px; }
+      dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; margin: 1rem 0 0; }
+      dt { color: var(--mat-sys-on-surface-variant); }
+      dd { margin: 0; overflow-wrap: anywhere; }
+      .state { padding: 1rem; color: var(--mat-sys-on-surface-variant); }
     `,
   ],
 })
-export class ProfilePage {
+export class SettingsPage {
   private readonly auth = inject(Auth);
-  private readonly router = inject(Router);
   private readonly snack = inject(MatSnackBar);
 
   readonly user = this.auth.user;
-
-  protected readonly initial = computed(() => {
-    const u = this.user();
-    if (!u) return '?';
-    const source = u.displayName || u.email || '?';
-    return source.charAt(0).toUpperCase();
-  });
 
   protected readonly displayNameDraft = signal('');
   protected readonly saving = signal(false);
@@ -123,11 +111,6 @@ export class ProfilePage {
     if (u) this.displayNameDraft.set(u.displayName);
   });
 
-  onSignOut(): void {
-    this.auth.signOut();
-    void this.router.navigate(['/']);
-  }
-
   onSave(): void {
     void this.save();
   }
@@ -138,9 +121,9 @@ export class ProfilePage {
     this.saving.set(true);
     try {
       await this.auth.updateProfile(name);
-      this.snack.open('Profile updated.', 'Dismiss', { duration: 4000 });
+      this.snack.open('Display name saved.', 'Dismiss', { duration: 4000 });
     } catch (err) {
-      this.snack.open(this.toMessage(err, 'Failed to update profile.'), 'Dismiss', {
+      this.snack.open(this.toMessage(err, 'Failed to save the display name.'), 'Dismiss', {
         duration: 4000,
       });
     } finally {

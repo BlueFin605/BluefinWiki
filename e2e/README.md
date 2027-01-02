@@ -28,6 +28,11 @@ npx playwright test tree-drawer.spec.ts       # one file
 npx tsc --noEmit                              # typecheck only
 ```
 
+`updates.spec.ts` is the one file that serves the app itself: the dev server has
+no service worker, so it runs `ng build --configuration service-worker-test` in
+`../frontend` and serves the result on a spare port, passing `/api` to the
+backend on `:3000`.
+
 ## Why no `webServer`
 
 Tests hit the already-running dev stack directly (`baseURL: 'http://localhost:5173'`
