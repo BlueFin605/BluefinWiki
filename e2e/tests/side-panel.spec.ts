@@ -22,7 +22,7 @@ async function expectPanelItems(page: Page): Promise<void> {
     await expectWithinViewport(page, item);
     expect((await item.boundingBox())!.height, id).toBeGreaterThanOrEqual(48);
   }
-  await expect(page.getByTestId('app-version')).toHaveText('dev');
+  await expect(page.getByTestId('app-version')).toHaveText('Version dev');
   await expectWithinViewport(page, page.getByTestId('app-version'));
 }
 

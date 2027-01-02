@@ -22,7 +22,7 @@ describe('SideNav', () => {
     expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
     expect(screen.getByText('me@x.com')).toBeInTheDocument();
-    expect(screen.getByTestId('app-version')).toHaveTextContent('dev'); // environment.ts default
+    expect(screen.getByTestId('app-version')).toHaveTextContent('Version dev'); // environment.ts default
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 

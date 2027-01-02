@@ -44,7 +44,7 @@ import { Auth } from '../../core/auth/auth';
         <div class="who">
           <span class="email" [title]="email()">{{ email() }}</span>
           @if (version) {
-            <span class="version" data-testid="app-version">{{ version }}</span>
+            <span class="version" data-testid="app-version">Version {{ version }}</span>
           }
         </div>
         <button mat-button type="button" data-testid="sign-out" (click)="signOut()">Sign out</button>
