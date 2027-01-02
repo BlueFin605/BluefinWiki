@@ -39,7 +39,7 @@ import { AdminBackHeader } from '../../shared/components/admin-back-header';
   template: `
     <main class="page">
       <header class="page-header">
-        <wiki-admin-back-header title="Invitations" />
+        <wiki-admin-back-header backTo="/admin" backLabel="Back to admin" title="Invitations" />
         <button mat-flat-button color="primary" type="button" (click)="onCreate()">
           Create invitation
         </button>

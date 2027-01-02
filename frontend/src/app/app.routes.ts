@@ -16,9 +16,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadChildren: () => import('./features/pages/pages.routes').then((m) => m.PAGES_ROUTES),
   },
-  { path: 'profile', canActivate: [authGuard], loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage) },
+  { path: 'settings', canActivate: [authGuard], loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage) },
+  // The old address of the account page, which now lives in Settings.
+  { path: 'profile', redirectTo: 'settings' },
 
-  { path: 'settings', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/settings-page').then((m) => m.SettingsPage) },
+  { path: 'admin', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/admin-page').then((m) => m.AdminPage) },
   { path: 'admin/page-types', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/page-types/page-types-admin').then((m) => m.PageTypesAdmin) },
   { path: 'admin/users', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/user-management').then((m) => m.UserManagement) },
   { path: 'admin/invitations', canActivate: [authGuard, adminGuard], loadComponent: () => import('./features/admin/invitation-management').then((m) => m.InvitationManagement) },

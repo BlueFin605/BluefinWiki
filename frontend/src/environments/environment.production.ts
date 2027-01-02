@@ -15,5 +15,6 @@ export const environment: Environment = {
   "disableAuth": false,
   "aiAllowDestructive": true,
   "realtimeUrl": "",
-  "buildVersion": ""
+  "buildVersion": "",
+  "builtOn": ""
 };

@@ -56,6 +56,11 @@
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json"
             },
+            "service-worker-test": {
+              "outputPath": "dist/service-worker-test",
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

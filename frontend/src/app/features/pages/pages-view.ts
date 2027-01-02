@@ -5,13 +5,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, type MatDialogConfig } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
 import { ConfirmDialog, type ConfirmDialogData } from '../../shared/components/confirm-dialog';
 import { TypedConfirmDialog, type TypedConfirmDialogData } from '../../shared/components/typed-confirm-dialog';
-import { Auth } from '../../core/auth/auth';
 import { Layout } from '../../core/layout/layout';
 import { Breakpoint } from '../../core/layout/breakpoint';
 import { Pages } from './pages';
@@ -29,7 +27,7 @@ import { SearchDialog } from '../search/search-dialog';
 import { AiButton } from '../ai/ai-button';
 import { AiSidebar } from '../ai/ai-sidebar';
 import { TicketKeys, isTicketKey } from '../ticket-keys/ticket-keys';
-import { environment } from '../../../environments/environment';
+import { SideNav } from './side-nav';
 
 @Component({
   selector: 'wiki-pages-view',
@@ -40,9 +38,9 @@ import { environment } from '../../../environments/environment';
     MatButtonModule,
     MatTooltipModule,
     MatIconModule,
-    MatMenuModule,
     MatSidenavModule,
     PageTree,
+    SideNav,
     ResizeDivider,
     PageRenameInline,
     AiButton,
@@ -56,6 +54,7 @@ import { environment } from '../../../environments/environment';
         @if (!bp.isDesktop() && !aiOpen()) {
           <button
             mat-icon-button
+            class="menu-button"
             aria-label="Open navigation"
             (click)="onOpenTreeDrawer()"
           >
@@ -63,9 +62,6 @@ import { environment } from '../../../environments/environment';
           </button>
         }
         <span class="title">BluefinWiki</span>
-        @if (buildVersion) {
-          <span class="build">{{ buildVersion }}</span>
-        }
         <span class="spacer"></span>
         @if (bp.isDesktop() || !aiOpen()) {
           <button
@@ -81,29 +77,6 @@ import { environment } from '../../../environments/environment';
           New page
         </button>
         <wiki-ai-button (toggled)="onToggleAi()" />
-        <button
-          mat-icon-button
-          [matMenuTriggerFor]="userMenu"
-          aria-label="User menu"
-        >
-          <mat-icon>account_circle</mat-icon>
-        </button>
-        <mat-menu #userMenu="matMenu">
-          @if (isAdmin()) {
-            <button mat-menu-item (click)="onSettings()">
-              <mat-icon>settings</mat-icon>
-              <span>Settings</span>
-            </button>
-          }
-          <button mat-menu-item (click)="onProfile()">
-            <mat-icon>person</mat-icon>
-            <span>Profile</span>
-          </button>
-          <button mat-menu-item (click)="onSignOut()">
-            <mat-icon>logout</mat-icon>
-            <span>Sign out</span>
-          </button>
-        </mat-menu>
       </mat-toolbar>
       <!--
         Step 1b.4 (DESIGN.md D3): a single hoisted mat-sidenav-container owns the
@@ -132,19 +105,24 @@ import { environment } from '../../../environments/environment';
           (closed)="treeDrawerOpen.set(false)"
           [style.width.px]="bp.isDesktop() ? treeWidth() : null"
         >
-          <wiki-page-tree
-            [activeGuid]="activeGuid()"
-            [expandGuid]="expandTarget()"
-            [revealTarget]="revealTarget()"
-            [pageTypesMap]="pageTypesMap()"
-            (pageSelect)="onPageSelect($event)"
-            (renameRequested)="onRenameRequested($event)"
-            (deleteRequested)="onDeleteRequested($event)"
-            (newChildRequested)="onNewChildRequested($event)"
-            (sortRequested)="onSortRequested($event)"
-            (moveRequested)="onMoveRequested($event)"
-            (dropRequested)="onTreeDrop($event)"
-          />
+          <div class="side">
+            <div class="side-tree">
+              <wiki-page-tree
+                [activeGuid]="activeGuid()"
+                [expandGuid]="expandTarget()"
+                [revealTarget]="revealTarget()"
+                [pageTypesMap]="pageTypesMap()"
+                (pageSelect)="onPageSelect($event)"
+                (renameRequested)="onRenameRequested($event)"
+                (deleteRequested)="onDeleteRequested($event)"
+                (newChildRequested)="onNewChildRequested($event)"
+                (sortRequested)="onSortRequested($event)"
+                (moveRequested)="onMoveRequested($event)"
+                (dropRequested)="onTreeDrop($event)"
+              />
+            </div>
+            <wiki-side-nav (chosen)="treeDrawerOpen.set(false)" />
+          </div>
           <!-- Resize handle stays desktop-only (DESIGN.md D6). -->
           @if (bp.isDesktop()) {
             <div class="tree-divider">
@@ -304,7 +282,8 @@ import { environment } from '../../../environments/environment';
       and toolbar sitting on top, rather than a solid Material-primary band.
       Purely cosmetic -- .topbar keeps its z-index/structural role untouched.
     */
-    .pages-shell { display: flex; flex-direction: column; height: 100vh; background: #f9fafb; }
+    :host { display: block; height: 100%; }
+    .pages-shell { display: flex; flex-direction: column; height: 100%; background: #f9fafb; }
     .topbar {
       z-index: 2;
       background: #ffffff;
@@ -312,7 +291,7 @@ import { environment } from '../../../environments/environment';
       border-bottom: 1px solid #e5e7eb;
     }
     .title { font-weight: 600; color: #101828; }
-    .build { margin-left: 0.5rem; font-size: 0.75rem; color: #667085; white-space: nowrap; }
+    .menu-button { --mat-icon-button-state-layer-size: 48px; }
     .spacer { flex: 1; }
 
     /*
@@ -392,6 +371,17 @@ import { environment } from '../../../environments/environment';
       background: #fff;
       /* See .body .sidebar above: no position override needed or wanted. */
     }
+
+    /* The tree scrolls by itself above the app's own items, which stay in view. */
+    .side {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      box-sizing: border-box;
+      padding-left: env(safe-area-inset-left);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .side-tree { flex: 1; min-height: 0; }
 
     /* Desktop-only grab handle pinned to the tree drawer's right edge. */
     .tree-divider {
@@ -490,13 +480,11 @@ import { environment } from '../../../environments/environment';
   `],
 })
 export class PagesView {
-  protected readonly buildVersion = environment.buildVersion;
   private readonly router = inject(Router);
   private readonly pages = inject(Pages);
   private readonly layout = inject(Layout);
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
-  private readonly auth = inject(Auth);
   private readonly pageTypes = inject(PageTypes);
   private readonly ticketKeys = inject(TicketKeys);
   /** Shared channel to the routed page-detail; feeds the hoisted inspector. */
@@ -606,8 +594,6 @@ export class PagesView {
       this.aiOpen.set(false);
     }
   }
-
-  protected readonly isAdmin = computed(() => this.auth.user()?.role === 'Admin');
 
   // All page-type definitions, streamed from GET /api/page-types. Refreshes
   // when the PageTypes service bumps its version (step 1.2 replaces the
@@ -962,18 +948,5 @@ export class PagesView {
           panelClass: ['wiki-search-dialog-panel', 'fullscreen-dialog'],
         };
     this.dialog.open<SearchDialog, void, string | null>(SearchDialog, config);
-  }
-
-  onSettings(): void {
-    void this.router.navigate(['/settings']);
-  }
-
-  onProfile(): void {
-    void this.router.navigate(['/profile']);
-  }
-
-  onSignOut(): void {
-    this.auth.signOut();
-    void this.router.navigate(['/']);
   }
 }

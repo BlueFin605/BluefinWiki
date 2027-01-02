@@ -120,9 +120,9 @@ describe('RebuildPageIndex', () => {
     expect(openSpy).toHaveBeenCalled();
   });
 
-  it('keeps a visible title and a back-to-pages affordance (global toolbar removed)', async () => {
+  it('keeps a visible title and a back-to-admin affordance (global toolbar removed)', async () => {
     await render(RebuildPageIndex, { providers: providers() });
     expect(screen.getByRole('heading', { level: 1, name: /rebuild page index/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /back to pages/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back to admin/i })).toBeInTheDocument();
   });
 });

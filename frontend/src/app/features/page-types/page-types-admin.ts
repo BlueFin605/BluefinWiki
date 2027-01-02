@@ -94,7 +94,7 @@ function formatDefault(prop: PageTypeProperty): string {
   template: `
     <main class="admin">
       <header class="admin-header">
-        <wiki-admin-back-header title="Page Types" />
+        <wiki-admin-back-header backTo="/admin" backLabel="Back to admin" title="Page Types" />
         <button mat-flat-button color="primary" type="button" (click)="onNew()">
           New page type
         </button>

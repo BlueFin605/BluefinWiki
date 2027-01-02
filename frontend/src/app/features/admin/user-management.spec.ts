@@ -141,14 +141,14 @@ describe('UserManagement', () => {
     await settle();
   });
 
-  it('keeps a visible title and a back-to-pages affordance (global toolbar removed)', async () => {
+  it('keeps a visible title and a back-to-admin affordance (global toolbar removed)', async () => {
     await render(UserManagement, { providers: providers() });
     const http = TestBed.inject(HttpTestingController);
     await settle();
     http.expectOne('/api/admin/users').flush({ users: [] });
     await settle();
     expect(screen.getByRole('heading', { level: 1, name: /members/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /back to pages/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back to admin/i })).toBeInTheDocument();
   });
 
   it('disables Edit for a deleted user but keeps it enabled for others', async () => {

@@ -54,6 +54,7 @@ This isn't a bolt-on task tracker — it's built directly on the wiki's page typ
 - **Breadcrumb navigation** showing full ancestor path
 - **Table of contents** auto-generated from headings (sticky sidebar on desktop, collapsible on mobile)
 - **Right-click context menu** — rename, create child page, delete (admin only)
+- **Side panel** — under the tree: Admin (admins only), Settings, who you are signed in as, the version, and Sign out
 
 ### Wiki Linking & Search
 
@@ -81,17 +82,17 @@ This isn't a bolt-on task tracker — it's built directly on the wiki's page typ
 - **Invite-only** — admins generate single-use invitation codes; new members register with a code
 - **AWS Cognito** authentication (OAuth 2.0 with PKCE) with optional Google login
 - **Role-based access** — Admin and Standard roles
-- Admin panel for user management (view, update roles, suspend, activate, delete users)
-- Invitation management (create, list, revoke codes)
-- User profiles with display name and change password
+- **Admin** (`/admin`, admins only): page types, user management (view, update roles, suspend, activate, delete users), invitations (create, list, revoke codes) and rebuilding the page index
+- **Settings** (`/settings`, everyone signed in): your display name, email and role, plus the app's version, build date and "Check for updates"
 
 ### Mobile Responsive
 
-- Sidebar becomes a slide-in drawer on mobile
+- Below 1024px the sidebar becomes a drawer, opened by the menu button
 - Editor toolbar switches to a compact fixed bottom bar
 - Inspector opens as a bottom sheet
 - Table of contents collapses to an accordion
 - Touch-friendly throughout
+- Installable as an app; when a new version is out it says so and offers Update or Later, and never reloads by itself
 
 ## Architecture
 
